@@ -1,38 +1,57 @@
-# CS464 Assignment 03 · Hafiz Azfar Umar Sheikh · BSSE23064
+# CS464 Assignment 05 · Hafiz Azfar Umar Sheikh · BSSE23064
 
-- **Video (60–120 s):** https://drive.google.com/file/d/1fEkQfAyUMOWN11LjkvBRQyUBwIrHrPxY/view?usp=drive_link
-- **Started from:** New project, Reason: had to make new levels, and had to implement a lot of new mechanics, so it would be easier to start from scratch
-- **Controls:** WASD to move (relative to the camera), Space to jump, mouse to orbit the camera.
-- **To win a level:** Collect coins until the score on screen reaches its target (Score: x / y) without losing all your lives. Some levels lock the final coin until the others are collected.
+**Video (90–180 s):** [YouTube (unlisted) or Google Drive link]
 
-## Levels
+<p>
+<img src="Docs/level-1.png" width="320" alt="Level 1 in its own light">
+<img src="Docs/level-4.png" width="320" alt="Level 4 in its own light">
+<img src="Docs/build-framestats.png" width="240" alt="FrameStats on the HUD of a build">
+</p>
 
-| Level   | Screenshot                              | New idea                    | Combined with                                                                                                                                     |
-| ------- | --------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Level01 | <img src="Docs/Level1.png" width="320"> | Frogger style platforms     | the hazard scripts and enemypatrol scripts being re used for platforms                                                                            |
-| Level02 | <img src="Docs/Level2.png" width="320"> | Collect all coins           | THe lecture level idea combined with the hazards and guards                                                                                       |
-| Level03 | <img src="Docs/Level3.png" width="320"> | Avoid the guards            | Guards have a sight, so if they see you and detect you, you take damage                                                                           |
-| Level04 | <img src="Docs/Level4.png" width="320"> | Survive the obstacle course | Combined the hazard script, and made rotating fans that can hurt the player                                                                       |
-| Level05 | <img src="Docs/Level5.png" width="320"> | The floor is lava           | Used the hazard script on a box collider the same size as the floor, and a separate script that changed the colours of the floor when lava was on |
+## The lights
 
-## The numbers
+| Level    | Mood                      | Sun · intensity | Ambient | Fog · density   | Lamps · range | Lamp mode | Why                                                                                                                                                                                                                                                                    |
+| -------- | ------------------------- | --------------- | ------- | --------------- | ------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Menu (0) | a room with the lights on | #FFFFFF · 0.60  | #4A5568 | none            | —             | —         | Flat and bright so the menu reads clearly; no fog, no lamps, nothing to distract from the buttons.                                                                                                                                                                     |
+| 1        | morning                   | #FFE9C8 · 1.10  | #6E86A8 | #9AA9BE · 0.000 | 1 · 6 m       | baked     | The tutorial level and the brightest of the five, so the player learns the controls with no fog. A warm low sun with cool blue ambient fills the shadows. The one lamp sits over the cyan goal pad and never moves, so Baked is free at runtime.                       |
+| 2        | late afternoon            | #FFC178 · 0.95  | #5A6B8C | #C0B49E · 0.004 | 2 · 5 m, 4 m  | mixed     | Orange sun and a dusty haze (90% fogged at about 379 m, so only distant walls soften). The two lamps sit over the doorway and the far pad; Mixed lets them light the moving player through probes while the walls keep a baked bounce.                                 |
+| 3        | night, by the fire        | #4A5A78 · 0.28  | #232C44 | #0E131C · 0.010 | 1 · 9 m       | realtime  | The darkest level (0.28), lit by one warm fire lamp with a wide 9 m range that flickers with Perlin noise. It is Realtime because the flicker changes every frame and the lamp must light the moving player and the pickups. Dark corners are deliberately left empty. |
+| 4        | ice cavern                | #BFE6FF · 0.55  | #3E5C78 | #16324A · 0.020 | 1 · 7 m       | baked     | Cold blue-white sun and a dense blue fog (90% fogged at about 76 m) make the cavern feel enclosed. The cool tint contrasts with the warm levels. The lamp lights the central crossing and the door, and it is static, so Baked is cheap.                               |
+| 5        | the storm                 | #C8CFDC · 0.50  | #55606E | #3A4048 · 0.030 | 1 · 12 m      | realtime  | Grey overcast sun and the heaviest fog (90% fogged at about 51 m) hide the far end of the long corridor and push the player toward what is lit. One wide 12 m lamp covers the doors and spinning hazards and stays Realtime so shadows move with the moving obstacles. |
 
-| Number            | Value                                                                    | Why this value                                                                                                                                                                                                                                                    |
-| ----------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Run speed         | 5 m/s                                                                    | Fast enough to cross a room in a few seconds, and faster than every guard, so a guard can always be outrun.                                                                                                                                                       |
-| Patrol speed      | 2.6 m/s                                                                  | About half of the players run speed: slow enough to read a guard's route and slip past, fast enough to feel like a threat. Some guards have a faster speed to be difficult to navigate around.                                                                    |
-| Chase range       | 7 (with 0.5 detection time)                                              | Adequate distance combined with the fast speed of these guards, increasing it might make it annoying instead of a challenge                                                                                                                                       |
-| Knockback         | 6 (spikes) and 10 (guards), `ForceMode.Impulse`, steering off for 0.25 s | With mass 1 the push is 6 and 10 m/s, so about 1.5 m and 2.5 m over 0.25 s: far enough to clear the hazard, short enough to stay in control.                                                                                                                      |
-| I-frames          | 2 s                                                                      | Long enough to make sure the player doesn't die in 1 hit, in case a hazard knocks the player into another hazard, the player has enough time to reposition, plus it is short enough considering the knockback that the player cannot abuse the i-frames to cheat. |
-| Power-up duration | 5 s at ×1.6 speed                                                        | Just feels right for a suitable power up without feeling like a cheat code, you still have to control the player at the high speed and avoid the hazards. A second pickup restarts the timer.                                                                     |
+## The door
 
-## Short answers
+|                     | Value                                                                                                  | Why                                                                                                                                                                                               |
+| ------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Clips · swing       | Door_Open, Door_Close (keys reversed) · 0.6 s (36 frames) · 92°                                        | Close is Open's keys in reverse, so the motion is symmetric. 0.6 s is slow enough to read and fast enough that the player never waits. 92° clears the doorway without the leaf clipping the wall. |
+| The curve           | An ease with a small overshoot: 68.7° at 0.15 s, 94.3° at 0.30 s, peak 96.9° at 0.38 s, settles at 92° | Most of the swing happens in the first quarter, so the door feels heavy. It passes its frame by 4.9° and settles back, instead of stopping dead like a linear clip.                               |
+| Close delay · range | 1.5 s · 3 m                                                                                            | 3 m is about a door-width plus a step, close enough to use it. 1.5 s after the player leaves that range is long enough to walk through before it shuts.                                           |
+| Blend · exit time   | 0.08 s · Has Exit Time at a clip's end only                                                            | A short blend removes the snap between states. Only Opening and Closing wait for their clip to finish. The other transitions react at once to the Open bool.                                      |
+| Animation Events    | Door_Open 0.02 s `door-open` · Door_Close 0.58 s `door-shut`                                           | The latch lets go on frame 1 of Open, and the thud lands on frame 35 of Close as the door meets its frame. The events live in the clips, so the sound stays in sync at any frame rate.            |
 
-**1. Why does a trigger need a Rigidbody on at least one of the two objects?**
-An 'OnTrigger'event only occurs for a pair of colliders when at least one has a Rigidbody, two Rigidbody less colliders are treated as static and never generate events.
-**2. Which ForceMode do your knockback and your Part A force use, and why each?**
-ForceMode.Impulse, because thats makes sense for a one time knockback, impulse applies the whole force in one physics step and scales by mass.
-**3. What does your code do when a second power-up is picked up while one is running?**
-For Speed, 'PowerUp' calls 'BoostSpeed', which does 'if (boost != null) StopCoroutine(boost)' and starts a new coroutine. The old timer is cancelled, the multiplier is set again (1.6 → 1.6, not 2.56), and the duration restarts at 5 s, so it refreshes rather than stacks. For Shield, 'shielded = true' is a bool, so a second shield changes nothing.
-**4. Why can `==` fail as an arrival check, and when does it work?**
-Floats and positions moved by hand rarely land exactly on the target, so '==' can be skipped forever, the moving target if off by .0001 and it does not register as being on the specified position. In 'EnemyPatrol', 'transform.position == target' works because 'Vector3.MoveTowards' snaps exactly onto the target on the final step.
+## The pickup
+
+| Spin · bob                                 | Phase across a row               | Pooled                 | Why                                                                                                                                                                                                           |
+| ------------------------------------------ | -------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 90° a second · 0.12 m at 1.5 bobs a second | bobPhase 0, 1.1, 2.2 … (radians) | [pooled, 12 prewarmed] | 90° a second is one turn every 4 s at any frame rate, because it uses Time.deltaTime. 0.12 m reads as a bob without leaving the pickup's trigger. 1.1 rad between neighbours keeps a row visibly out of step. |
+
+## The frame, in a development build
+
+| Reading               | Before | After | Cause                        |
+| --------------------- | ------ | ----- | ---------------------------- |
+| Average frame         | 4.6 ms | [ms]  |                              |
+| Worst frame           | 6.9 ms | [ms]  | [what made it]               |
+| Batches               | 28     | [n]   | [batching, shared materials] |
+| GC Allocated In Frame | 9277 B | [0 B] | [the pool]                   |
+
+## Answers
+
+1. **Which mode my sun and one lamp use, and what that costs me:** My sun is a Directional light in Realtime mode, because LevelLighting changes its colour and intensity at runtime. It has No Shadows, so it costs one per-pixel light and no shadow maps. My Level 3 lamp is Mixed: it adds baked bounce, which costs lightmap memory and a re-bake after any geometry change, and moving objects need Light Probes to receive it.
+2. **What my Animator Controller's parameter does, and why the swing is not in the script:** The Open bool is the controller's only input: true plays Door_Open, false plays Door_Close. The script decides when, through one SetOpen method, and the Animator decides how. The ease and overshoot live in the clips on the Hinge, so I tuned them in the Animation window without recompiling. Animation Events fire the latch and thud on exact frames.
+3. **What allocated in my Update, and what the fix was:** The Profiler's GC Alloc column showed [script name] allocating about [n] B per frame. It was [building a string every frame / calling Find or GetComponent]. I changed it to update only when the value changes, used SetText with placeholders, and cached references in Awake. FrameStats then read [n] B in a gameplay frame.
+4. **My worst frame before the fix: what it was, what caused it, what it became:** Before the fix my worst frame was 6.9 ms against a 4.6 ms average, in a development build on Level 4. The Profiler spike was [GC.Collect / script name / physics]. After [your fix], the worst frame became [x] ms, and Batches fell from 28 to [n].
+5. **What I cut, and why (Part D):** I left out a door-side lamp that fades up when the door opens. Part A already covers the level's light, and a lamp that changes with the door would fight the per-level look. The time went into measuring and fixing the frame instead.
+
+## Credits
+
+- [Sound or track] · [who made it] · [link] · [licence]
