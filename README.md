@@ -21,19 +21,19 @@
 
 ## The door
 
-|                     | Value                                                                   | Why |
-| ------------------- | ----------------------------------------------------------------------- | --- |
-| Clips · swing       | [Door_Open, Door_Close reversed] · [0.6 s] · [92°]                      |     |
-| The curve           | [an ease with a small overshoot: 68.7° at 0.15 s, peak 96.9° at 0.38 s] |     |
-| Close delay · range | [1.5 s] · [3 m]                                                         |     |
-| Blend · exit time   | [0.08 s] · [at a clip's end only]                                       |     |
-| Animation Events    | [Door_Open 0.02 s door-open] · [Door_Close 0.58 s door-shut]            |     |
+|                     | Value                                                                                                  | Why                                                                                                                                                                                               |
+| ------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Clips · swing       | Door_Open, Door_Close (keys reversed) · 0.6 s (36 frames) · 92°                                        | Close is Open's keys in reverse, so the motion is symmetric. 0.6 s is slow enough to read and fast enough that the player never waits. 92° clears the doorway without the leaf clipping the wall. |
+| The curve           | An ease with a small overshoot: 68.7° at 0.15 s, 94.3° at 0.30 s, peak 96.9° at 0.38 s, settles at 92° | Most of the swing happens in the first quarter, so the door feels heavy. It passes its frame by 4.9° and settles back, instead of stopping dead like a linear clip.                               |
+| Close delay · range | 1.5 s · 3 m                                                                                            | 3 m is about a door-width plus a step, close enough to use it. 1.5 s after the player leaves that range is long enough to walk through before it shuts.                                           |
+| Blend · exit time   | 0.08 s · Has Exit Time at a clip's end only                                                            | A short blend removes the snap between states. Only Opening and Closing wait for their clip to finish. The other transitions react at once to the Open bool.                                      |
+| Animation Events    | Door_Open 0.02 s `door-open` · Door_Close 0.58 s `door-shut`                                           | The latch lets go on frame 1 of Open, and the thud lands on frame 35 of Close as the door meets its frame. The events live in the clips, so the sound stays in sync at any frame rate.            |
 
 ## The pickup
 
-| Spin · bob                                     | Phase across a row                   | Pooled                 | Why   |
-| ---------------------------------------------- | ------------------------------------ | ---------------------- | ----- |
-| [90° a second] · [0.12 m at 1.5 bobs a second] | [bobPhase 0, 1.1, 2.2 ... (radians)] | [pooled, 12 prewarmed] | [why] |
+| Spin · bob                                 | Phase across a row               | Pooled                 | Why                                                                                                                                                                                                           |
+| ------------------------------------------ | -------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 90° a second · 0.12 m at 1.5 bobs a second | bobPhase 0, 1.1, 2.2 … (radians) | [pooled, 12 prewarmed] | 90° a second is one turn every 4 s at any frame rate, because it uses Time.deltaTime. 0.12 m reads as a bob without leaving the pickup's trigger. 1.1 rad between neighbours keeps a row visibly out of step. |
 
 ## The frame, in a development build
 
