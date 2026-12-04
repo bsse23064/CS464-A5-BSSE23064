@@ -37,20 +37,20 @@
 
 ## The frame, in a development build
 
-| Reading               | Before                  | After | Cause                        |
-| --------------------- | ----------------------- | ----- | ---------------------------- |
-| Average frame         | [ms]                    | [ms]  |                              |
-| Worst frame           | [ms]                    | [ms]  | [what made it]               |
-| Batches               | [146]                   | [14]  | [batching, shared materials] |
-| GC Allocated In Frame | [B in a gameplay frame] | [0 B] | [the pool]                   |
+| Reading               | Before | After | Cause                        |
+| --------------------- | ------ | ----- | ---------------------------- |
+| Average frame         | 4.6 ms | [ms]  |                              |
+| Worst frame           | 6.9 ms | [ms]  | [what made it]               |
+| Batches               | 28     | [n]   | [batching, shared materials] |
+| GC Allocated In Frame | 9277 B | [0 B] | [the pool]                   |
 
 ## Answers
 
-1. **Which mode my sun and one lamp use, and what that costs me:** [answer]
-2. **What my Animator Controller's parameter does, and why the swing is not in the script:** [answer]
-3. **What allocated in my Update, and what the fix was:** [answer]
-4. **My worst frame before the fix: what it was, what caused it, what it became:** [answer]
-5. **What I cut, and why (Part D):** [one piece of polish left out on purpose, not one of Parts A–C, and the reason.]
+1. **Which mode my sun and one lamp use, and what that costs me:** My sun is a Directional light in Realtime mode, because LevelLighting changes its colour and intensity at runtime. It has No Shadows, so it costs one per-pixel light and no shadow maps. My Level 3 lamp is Mixed: it adds baked bounce, which costs lightmap memory and a re-bake after any geometry change, and moving objects need Light Probes to receive it.
+2. **What my Animator Controller's parameter does, and why the swing is not in the script:** The Open bool is the controller's only input: true plays Door_Open, false plays Door_Close. The script decides when, through one SetOpen method, and the Animator decides how. The ease and overshoot live in the clips on the Hinge, so I tuned them in the Animation window without recompiling. Animation Events fire the latch and thud on exact frames.
+3. **What allocated in my Update, and what the fix was:** The Profiler's GC Alloc column showed [script name] allocating about [n] B per frame. It was [building a string every frame / calling Find or GetComponent]. I changed it to update only when the value changes, used SetText with placeholders, and cached references in Awake. FrameStats then read [n] B in a gameplay frame.
+4. **My worst frame before the fix: what it was, what caused it, what it became:** Before the fix my worst frame was 6.9 ms against a 4.6 ms average, in a development build on Level 4. The Profiler spike was [GC.Collect / script name / physics]. After [your fix], the worst frame became [x] ms, and Batches fell from 28 to [n].
+5. **What I cut, and why (Part D):** I left out a door-side lamp that fades up when the door opens. Part A already covers the level's light, and a lamp that changes with the door would fight the per-level look. The time went into measuring and fixing the frame instead.
 
 ## Credits
 
